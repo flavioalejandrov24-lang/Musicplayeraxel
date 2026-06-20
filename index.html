@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b1a">
+<meta name="mobile-web-app-capable" content="true">
+<meta name="apple-mobile-web-app-capable" content="true">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Nocturna</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --void:       #0d0b1a;
+  --deep:       #13102b;
+  --surface:    #1c1838;
+  --glass:      rgba(255,255,255,0.06);
+  --glass2:     rgba(255,255,255,0.10);
+  --border:     rgba(255,255,255,0.08);
+  --border2:    rgba(255,255,255,0.14);
+  --violet:     #7c5cbf;
+  --indigo:     #5b7fff;
+  --pink:       #c084fc;
+  --cyan:       #38bdf8;
+  --grad1:      linear-gradient(135deg,#7c5cbf,#5b7fff);
+  --grad2:      linear-gradient(135deg,#c084fc,#7c5cbf,#5b7fff);
+  --grad3:      linear-gradient(135deg,#5b7fff,#38bdf8);
+  --text:       #f0eeff;
+  --text2:      #9d97c4;
+  --text3:      #544f7a;
+  --green:      #34d399;
+  --red:        #f87171;
+  --player-h:   90px;
+  --sidebar-w:  280px;
+  --r:          16px;
+  --r-sm:       10px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+html,body{
+  height:100%;height:100dvh;
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--void);
+  color:var(--text);
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════
+   SCROLLBAR
+═══════════════════════════════ */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface);border-radius:4px}
+
+/* ═══════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════ */
+.shell{display:flex;flex-direction:column;height:100dvh}
+.mid{display:flex;flex:1;overflow:hidden;position:relative}
+
+/* ═══════════════════════════════
+   AMBIENT GLOW (background orbs)
+═══════════════════════════════ */
+.orb{
+  position:fixed;border-radius:50%;
+  filter:blur(80px);pointer-events:none;z-index:0;
+}
+.orb1{width:400px;height:400px;top:-100px;left:-80px;background:rgba(92,76,191,.25)}
+.orb2{width:300px;height:300px;bottom:100px;right:-60px;background:rgba(91,127,255,.2)}
+.orb3{width:200px;height:200px;top:40%;left:40%;background:rgba(192,132,252,.1)}
+
+/* ═══════════════════════════════
+   SIDEBAR
+═══════════════════════════════ */
+#sidebar{
+  width:var(--sidebar-w);
+  background:rgba(13,11,26,.92);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  flex-shrink:0;z-index:200;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+
+.sb-header{
+  padding:24px 20px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+}
+.sb-logo{display:flex;align-items:center;gap:12px}
+.sb-logo-icon{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--grad1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:0 4px 16px rgba(124,92,191,.5);
+}
+.sb-logo-text{font-size:20px;font-weight:800;
+  background:var(--grad2);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+
+#sb-close{
+  display:none;background:var(--glass);border:none;
+  color:var(--text2);width:32px;height:32px;border-radius:8px;
+  cursor:pointer;font-size:16px;align-items:center;justify-content:center;
+}
+
+.sb-new-btn{
+  margin:16px 16px 8px;
+  background:var(--glass);
+  border:1px solid var(--border2);
+  border-radius:var(--r-sm);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;
+  transition:all .2s;font-family:inherit;width:calc(100% - 32px);
+}
+.sb-new-btn:hover{background:var(--glass2);color:var(--text);border-color:var(--violet)}
+
+.sb-section-label{
+  padding:12px 20px 8px;
+  font-size:10px;font-weight:700;letter-spacing:1.4px;
+  color:var(--text3);text-transform:uppercase;
+}
+
+.sb-list{flex:1;overflow-y:auto;padding:0 10px 16px}
+
+.sb-pl-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:var(--r-sm);
+  cursor:pointer;transition:all .2s;
+}
+.sb-pl-item:hover{background:var(--glass)}
+.sb-pl-item.active{background:rgba(124,92,191,.2)}
+
+.sb-pl-thumb{
+  width:42px;height:42px;border-radius:10px;flex-shrink:0;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;overflow:hidden;
+}
+.sb-pl-thumb img{width:100%;height:100%;object-fit:cover}
+
+.sb-pl-info{min-width:0}
+.sb-pl-name{font-size:13px;font-weight:600;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-pl-count{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ═══════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════ */
+#main{
+  flex:1;overflow-y:auto;
+  position:relative;z-index:1;
+  padding-bottom:calc(var(--player-h) + 16px);
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  padding:14px 20px 10px;
+  background:linear-gradient(to bottom,var(--void) 60%,transparent);
+  display:flex;align-items:center;gap:12px;
+}
+
+#menu-toggle{
+  display:none;
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--text2);width:40px;height:40px;border-radius:10px;
+  cursor:pointer;font-size:18px;align-items:center;justify-content:center;
+  flex-shrink:0;transition:all .2s;
+}
+#menu-toggle:hover{background:var(--glass2);color:var(--text)}
+
+.search-wrap{
+  flex:1;max-width:400px;
+  display:flex;align-items:center;gap:8px;
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:25px;padding:10px 18px;
+  transition:border-color .2s;
+}
+.search-wrap:focus-within{border-color:var(--violet)}
+.search-wrap span{font-size:15px;color:var(--text3)}
+.search-wrap input{
+  background:none;border:none;outline:none;
+  color:var(--text);font-size:14px;flex:1;font-family:inherit;
+}
+.search-wrap input::placeholder{color:var(--text3)}
+
+/* ═══════════════════════════════
+   VIEWS
+═══════════════════════════════ */
+.view{display:none;padding:0 20px 20px;animation:fadeIn .25s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── HOME HERO ── */
+.home-hero{
+  padding:28px 20px 24px;
+  background:linear-gradient(to bottom,rgba(124,92,191,.15),transparent);
+}
+.home-greeting{font-size:12px;font-weight:600;letter-spacing:1.2px;
+  color:var(--violet);text-transform:uppercase;margin-bottom:6px}
+.home-title{font-size:30px;font-weight:900;line-height:1.15;margin-bottom:4px}
+.home-title span{background:var(--grad2);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.home-sub{font-size:14px;color:var(--text2)}
+
+/* ── SECTION HEADER ── */
+.sec-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:24px 0 14px;
+}
+.sec-title{font-size:18px;font-weight:800;color:var(--text)}
+.sec-action{
+  font-size:12px;color:var(--indigo);cursor:pointer;
+  background:none;border:none;font-family:inherit;font-weight:600;
+}
+
+/* ── PLAYLIST GRID ── */
+.pl-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:14px;
+}
+
+.pl-card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;
+  cursor:pointer;transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.pl-card::before{
+  content:'';position:absolute;inset:0;
+  background:var(--grad1);opacity:0;
+  transition:opacity .25s;pointer-events:none;
+}
+.pl-card:hover{transform:translateY(-3px);border-color:rgba(124,92,191,.4);
+  box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.pl-card:hover::before{opacity:.06}
+
+.pl-card-cover{
+  width:100%;aspect-ratio:1;border-radius:10px;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;overflow:hidden;margin-bottom:12px;
+  position:relative;
+}
+.pl-card-cover img{width:100%;height:100%;object-fit:cover}
+.pl-card-play-overlay{
+  position:absolute;inset:0;
+  background:rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity .2s;border-radius:10px;
+}
+.pl-card:hover .pl-card-play-overlay{opacity:1}
+.big-play-btn{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--grad1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  box-shadow:0 4px 20px rgba(124,92,191,.6);
+  transform:scale(.8);transition:transform .2s;
+}
+.pl-card:hover .big-play-btn{transform:scale(1)}
+
+.pl-card-name{font-size:13px;font-weight:700;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.pl-card-info{font-size:11px;color:var(--text3)}
+
+.pl-card-actions{
+  position:absolute;top:8px;right:8px;
+  display:flex;gap:4px;opacity:0;transition:opacity .2s;
+}
+.pl-card:hover .pl-card-actions{opacity:1}
+.pl-act-btn{
+  width:28px;height:28px;border-radius:7px;border:none;
+  cursor:pointer;font-size:12px;display:flex;
+  align-items:center;justify-content:center;transition:transform .15s;
+  backdrop-filter:blur(8px);
+}
+.pl-act-btn:hover{transform:scale(1.1)}
+.pl-act-btn.edit{background:rgba(91,127,255,.25);color:var(--indigo)}
+.pl-act-btn.del{background:rgba(248,113,113,.2);color:var(--red)}
+
+/* ── EMPTY STATE ── */
+.empty{
+  display:flex;flex-direction:column;align-items:center;
+  padding:60px 20px;text-align:center;
+}
+.empty-icon{font-size:56px;margin-bottom:16px;opacity:.5}
+.empty h3{font-size:17px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.empty p{font-size:13px;color:var(--text3);max-width:260px;line-height:1.6}
+
+/* ═══════════════════════════════
+   PLAYLIST DETAIL
+═══════════════════════════════ */
+.pl-detail-hero{
+  padding:28px 20px 24px;
+  background:linear-gradient(to bottom,rgba(92,76,191,.2),transparent);
+  display:flex;align-items:flex-end;gap:22px;
+}
+.pl-detail-cover{
+  width:150px;height:150px;border-radius:14px;flex-shrink:0;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-size:60px;
+  overflow:hidden;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+}
+.pl-detail-cover img{width:100%;height:100%;object-fit:cover}
+.pl-detail-meta{flex:1;min-width:0}
+.pl-detail-type{font-size:10px;font-weight:700;letter-spacing:1.4px;
+  color:var(--violet);text-transform:uppercase;margin-bottom:8px}
+.pl-detail-name{font-size:26px;font-weight:900;color:var(--text);
+  margin-bottom:6px;line-height:1.2}
+.pl-detail-count{font-size:13px;color:var(--text3);margin-bottom:16px}
+.pl-detail-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{
+  border:none;border-radius:25px;cursor:pointer;
+  font-size:13px;font-weight:600;padding:10px 22px;
+  transition:all .2s;display:flex;align-items:center;gap:7px;
+  font-family:inherit;
+}
+.btn-grad{background:var(--grad1);color:#fff}
+.btn-grad:hover{opacity:.88;transform:scale(1.03);
+  box-shadow:0 4px 20px rgba(124,92,191,.5)}
+.btn-glass{
+  background:var(--glass);color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-glass:hover{background:var(--glass2);color:var(--text)}
+.btn-danger{
+  background:rgba(248,113,113,.12);color:var(--red);
+  border:1px solid rgba(248,113,113,.25);
+}
+.btn-danger:hover{background:rgba(248,113,113,.22)}
+.btn-sm{padding:7px 16px;font-size:12px}
+
+/* ── ADD SONGS ── */
+.add-zone{
+  display:flex;align-items:center;gap:12px;
+  background:var(--glass);border:1.5px dashed var(--border2);
+  border-radius:var(--r-sm);padding:13px 16px;
+  cursor:pointer;transition:all .2s;margin:0 0 12px;
+}
+.add-zone:hover{border-color:var(--violet);background:rgba(124,92,191,.08)}
+.add-zone-icon{
+  width:36px;height:36px;border-radius:9px;
+  background:rgba(124,92,191,.2);color:var(--violet);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.add-zone-text{font-size:13px;color:var(--text2)}
+.add-zone-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── TRACK LIST ── */
+.track-list-header{
+  display:grid;
+  grid-template-columns:36px 46px 1fr auto 36px;
+  gap:10px;padding:6px 12px 8px;
+  border-bottom:1px solid var(--border);
+  font-size:10px;font-weight:700;letter-spacing:1px;
+  color:var(--text3);text-transform:uppercase;margin-bottom:4px;
+}
+
+.track-row{
+  display:grid;
+  grid-template-columns:36px 46px 1fr auto 36px;
+  align-items:center;gap:10px;
+  padding:9px 12px;border-radius:10px;
+  cursor:pointer;transition:background .15s;
+  position:relative;
+}
+.track-row:hover{background:var(--glass)}
+.track-row.playing{background:rgba(124,92,191,.15)}
+
+.track-num{
+  font-size:13px;color:var(--text3);
+  text-align:center;display:flex;align-items:center;justify-content:center;
+}
+.track-row.playing .track-num{color:var(--violet)}
+
+.track-art{
+  width:42px;height:42px;border-radius:8px;
+  background:var(--surface);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;overflow:hidden;flex-shrink:0;
+}
+.track-art img{width:100%;height:100%;object-fit:cover}
+
+.track-info{min-width:0}
+.track-name{
+  font-size:14px;font-weight:600;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.track-row.playing .track-name{
+  background:var(--grad1);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;
+}
+.track-artist{font-size:12px;color:var(--text3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.track-dur{font-size:12px;color:var(--text3);white-space:nowrap}
+
+.track-menu-btn{
+  background:none;border:none;color:var(--text3);
+  cursor:pointer;font-size:16px;width:32px;height:32px;
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:all .2s;
+}
+.track-row:hover .track-menu-btn{opacity:1}
+.track-menu-btn:hover{background:var(--glass2);color:var(--text)}
+
+/* ═══════════════════════════════
+   CONTEXT MENU
+═══════════════════════════════ */
+.ctx-menu{
+  position:fixed;
+  background:rgba(19,16,43,.95);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--border2);border-radius:12px;
+  padding:6px;min-width:200px;
+  box-shadow:0 16px 48px rgba(0,0,0,.6);
+  z-index:999;display:none;
+  animation:ctxIn .15s ease;
+}
+.ctx-menu.show{display:block}
+@keyframes ctxIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+
+.ctx-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:8px;
+  cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);
+  transition:all .15s;
+}
+.ctx-item:hover{background:var(--glass2);color:var(--text)}
+.ctx-item.danger:hover{background:rgba(248,113,113,.15);color:var(--red)}
+.ctx-item.danger{color:rgba(248,113,113,.8)}
+.ctx-sep{height:1px;background:var(--border);margin:4px 0}
+.ctx-item-icon{width:20px;text-align:center;font-size:15px}
+
+/* ═══════════════════════════════
+   MOVE TRACK MODAL (sub-modal)
+═══════════════════════════════ */
+.move-list{
+  display:flex;flex-direction:column;gap:4px;
+  max-height:220px;overflow-y:auto;margin-top:12px;
+}
+.move-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:9px;cursor:pointer;transition:all .2s;
+}
+.move-item:hover{background:var(--glass2)}
+.move-thumb{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface);display:flex;align-items:center;
+  justify-content:center;font-size:18px;overflow:hidden;flex-shrink:0;
+}
+.move-thumb img{width:100%;height:100%;object-fit:cover}
+.move-name{font-size:13px;font-weight:600;color:var(--text)}
+
+/* ═══════════════════════════════
+   PLAYER BAR
+═══════════════════════════════ */
+#player-bar{
+  height:var(--player-h);
+  background:rgba(13,11,26,.9);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:grid;
+  grid-template-columns:1fr 2.2fr 1fr;
+  align-items:center;
+  padding:0 20px;gap:16px;
+  flex-shrink:0;z-index:300;position:relative;
+}
+
+/* now playing info */
+.now-info{display:flex;align-items:center;gap:12px;min-width:0}
+.now-art{
+  width:50px;height:50px;border-radius:10px;flex-shrink:0;
+  background:var(--surface);display:flex;align-items:center;
+  justify-content:center;font-size:24px;overflow:hidden;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);
+}
+.now-art img{width:100%;height:100%;object-fit:cover}
+.now-track{font-size:13px;font-weight:600;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-artist{font-size:11px;color:var(--text3)}
+
+/* controls */
+.ctrl-center{display:flex;flex-direction:column;align-items:center;gap:8px}
+.ctrl-btns{display:flex;align-items:center;gap:4px}
+.ctrl-btn{
+  background:none;border:none;color:var(--text2);
+  cursor:pointer;font-size:15px;
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.ctrl-btn:hover{color:var(--text);background:var(--glass)}
+.ctrl-btn.active{color:var(--violet)}
+.ctrl-play{
+  width:44px;height:44px;font-size:18px;
+  background:var(--grad1);color:#fff;
+  box-shadow:0 4px 16px rgba(124,92,191,.5);
+}
+.ctrl-play:hover{transform:scale(1.06);box-shadow:0 6px 24px rgba(124,92,191,.6)}
+
+/* seek */
+.seek-row{width:100%;display:flex;align-items:center;gap:8px}
+.t-label{font-size:10px;color:var(--text3);width:32px;flex-shrink:0}
+.t-label.r{text-align:right}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;
+  flex:1;height:3px;border-radius:3px;
+  background:var(--surface);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:13px;height:13px;border-radius:50%;
+  background:var(--text);border:none;
+  box-shadow:0 0 6px rgba(124,92,191,.5);
+  transition:transform .15s;
+}
+input[type=range]:hover::-webkit-slider-thumb{
+  transform:scale(1.3);background:var(--violet);
+}
+input[type=range]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;
+  background:var(--text);border:none;
+}
+
+/* volume */
+.vol-wrap{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.vol-wrap span{font-size:16px;color:var(--text3);flex-shrink:0}
+#vol-range{width:80px}
+
+/* ═══════════════════════════════
+   MODALS
+═══════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.7);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;
+  z-index:600;padding:20px;
+}
+.overlay.show{display:flex}
+
+.modal{
+  background:var(--deep);
+  border:1px solid var(--border2);
+  border-radius:20px;padding:26px;
+  width:100%;max-width:440px;
+  box-shadow:0 24px 64px rgba(0,0,0,.8);
+  animation:modalIn .25s cubic-bezier(.4,0,.2,1);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.modal-title{font-size:18px;font-weight:800;color:var(--text);margin-bottom:20px}
+
+.form-row{margin-bottom:16px}
+.form-label{
+  display:block;font-size:11px;font-weight:700;
+  letter-spacing:.8px;color:var(--text3);
+  text-transform:uppercase;margin-bottom:7px;
+}
+.form-input{
+  width:100%;background:var(--surface);
+  border:1.5px solid var(--border2);border-radius:10px;
+  padding:11px 14px;color:var(--text);font-size:14px;
+  outline:none;transition:border-color .2s;font-family:inherit;
+}
+.form-input:focus{border-color:var(--violet)}
+
+.cover-drop{
+  width:100%;height:120px;border-radius:12px;
+  background:var(--surface);border:1.5px dashed var(--border2);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;overflow:hidden;position:relative;
+}
+.cover-drop:hover{border-color:var(--violet);background:rgba(124,92,191,.08)}
+.cover-drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cover-drop img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.cover-drop-label{font-size:12px;color:var(--text3);margin-top:6px;pointer-events:none}
+
+.modal-footer{display:flex;gap:10px;margin-top:22px}
+.modal-footer .btn{flex:1;justify-content:center}
+
+/* ═══════════════════════════════
+   SIDEBAR OVERLAY (mobile)
+═══════════════════════════════ */
+.sb-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:150;
+}
+.sb-overlay.show{display:block}
+
+/* ═══════════════════════════════
+   PLAYING DOTS
+═══════════════════════════════ */
+.dots{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
+.dots span{width:3px;border-radius:2px;background:var(--violet);
+  animation:dotBar .8s ease-in-out infinite alternate;}
+.dots span:nth-child(1){height:5px;animation-delay:0s}
+.dots span:nth-child(2){height:12px;animation-delay:.2s}
+.dots span:nth-child(3){height:7px;animation-delay:.4s}
+@keyframes dotBar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+
+/* ═══════════════════════════════
+   TOAST
+═══════════════════════════════ */
+#toast{
+  position:fixed;bottom:calc(var(--player-h) + 20px);left:50%;
+  transform:translateX(-50%) translateY(12px);
+  background:rgba(28,24,56,.95);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--border2);
+  color:var(--text);padding:10px 22px;
+  border-radius:25px;font-size:13px;font-weight:500;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  opacity:0;transition:all .3s;pointer-events:none;z-index:990;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ═══════════════════════════════
+   MOBILE
+═══════════════════════════════ */
+@media(max-width:680px){
+  #menu-toggle{display:flex}
+  #sb-close{display:flex}
+
+  #sidebar{
+    position:absolute;top:0;left:0;bottom:0;
+    transform:translateX(-100%);
+    box-shadow:none;
+  }
+  #sidebar.open{
+    transform:translateX(0);
+    box-shadow:8px 0 32px rgba(0,0,0,.7);
+  }
+
+  #player-bar{
+    grid-template-columns:auto 1fr;
+    grid-template-rows:auto auto;
+    height:auto;padding:10px 14px 12px;gap:8px;
+  }
+  .now-info{grid-column:1;grid-row:1}
+  .ctrl-center{grid-column:2;grid-row:1}
+  .seek-row{grid-column:1/-1;grid-row:2}
+  .vol-wrap{display:none}
+
+  .pl-detail-hero{flex-direction:column;align-items:flex-start;gap:16px;padding:20px 16px 16px}
+  .pl-detail-cover{width:120px;height:120px;font-size:48px}
+  .pl-detail-name{font-size:22px}
+  .pl-grid{grid-template-columns:repeat(2,1fr)}
+
+  .track-list-header{display:none}
+  .track-row{grid-template-columns:42px 1fr auto 36px}
+  .track-num{display:none}
+}
+
+@media(max-width:380px){
+  .pl-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .ctrl-btn{width:30px;height:30px;font-size:13px}
+  .ctrl-play{width:38px;height:38px;font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- Ambient orbs -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+<div class="shell">
+  <div class="mid">
+
+    <!-- ══ SIDEBAR ══ -->
+    <nav id="sidebar">
+      <div class="sb-header">
+        <div class="sb-logo">
+          <div class="sb-logo-icon">🎵</div>
+          <span class="sb-logo-text">Nocturna</span>
+        </div>
+        <button id="sb-close" onclick="closeSidebar()">✕</button>
+      </div>
+
+      <button class="sb-new-btn" onclick="openNewPlaylistModal()">
+        <span style="font-size:16px">＋</span> Nueva playlist
+      </button>
+
+      <div class="sb-section-label">Tus playlists</div>
+      <div class="sb-list" id="sb-list"></div>
+    </nav>
+
+    <!-- ══ MAIN ══ -->
+    <main id="main">
+      <div class="topbar">
+        <button id="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="search-wrap">
+          <span>🔍</span>
+          <input type="text" id="search-input" placeholder="Buscar canciones, playlists…" oninput="handleSearch()">
+        </div>
+      </div>
+
+      <!-- HOME -->
+      <div class="view active" id="view-home">
+        <div class="home-hero">
+          <div class="home-greeting">Tu espacio musical</div>
+          <div class="home-title">Buenas noches,<br><span>¿qué vamos a escuchar?</span></div>
+          <div class="home-sub" id="home-sub-text">Crea tu primera playlist y comienza</div>
+        </div>
+
+        <div style="padding:0 20px">
+          <div class="sec-header">
+            <span class="sec-title">Mis playlists</span>
+            <button class="sec-action" onclick="openNewPlaylistModal()">+ Nueva</button>
+          </div>
+          <div id="home-grid"></div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="view" id="view-search">
+        <div style="margin-bottom:16px">
+          <h2 style="font-size:20px;font-weight:800">Resultados</h2>
+        </div>
+        <div id="search-results"></div>
+      </div>
+
+      <!-- PLAYLIST DETAIL -->
+      <div class="view" id="view-detail">
+        <div class="pl-detail-hero" id="detail-hero"></div>
+        <div style="padding:0 20px" id="detail-body"></div>
+      </div>
+
+    </main>
+  </div><!-- /mid -->
+
+  <!-- ══ PLAYER BAR ══ -->
+  <div id="player-bar">
+    <div class="now-info">
+      <div class="now-art" id="now-art">🎵</div>
+      <div>
+        <div class="now-track" id="now-name">Sin reproducción</div>
+        <div class="now-artist" id="now-artist">—</div>
+      </div>
+    </div>
+
+    <div class="ctrl-center">
+      <div class="ctrl-btns">
+        <button class="ctrl-btn" id="btn-shuffle" onclick="toggleShuffle()" title="Aleatorio">⇌</button>
+        <button class="ctrl-btn" onclick="prevTrack()" title="Anterior">⏮</button>
+        <button class="ctrl-btn ctrl-play" id="btn-play" onclick="togglePlay()">▶</button>
+        <button class="ctrl-btn" onclick="nextTrack()" title="Siguiente">⏭</button>
+        <button class="ctrl-btn" id="btn-repeat" onclick="cycleRepeat()" title="Repetir">↻</button>
+      </div>
+      <div class="seek-row">
+        <span class="t-label" id="t-cur">0:00</span>
+        <input type="range" id="seek" min="0" max="100" value="0" oninput="seekTo(this.value)">
+        <span class="t-label r" id="t-dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="vol-wrap">
+      <span>🔊</span>
+      <input type="range" id="vol-range" min="0" max="1" step="0.01" value="0.8" oninput="setVol(this.value)">
+    </div>
+  </div>
+</div><!-- /shell -->
+
+<!-- ══ MODAL: PLAYLIST ══ -->
+<div class="overlay" id="modal-pl">
+  <div class="modal">
+    <div class="modal-title" id="modal-pl-title">Nueva playlist</div>
+    <div class="form-row">
+      <label class="form-label">Nombre</label>
+      <input class="form-input" type="text" id="pl-input-name" placeholder="Mi playlist…">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Portada</label>
+      <div class="cover-drop" id="cover-drop">
+        <input type="file" id="cover-input" accept="image/*" onchange="onCoverPick(this)">
+        <span style="font-size:26px">🖼️</span>
+        <span class="cover-drop-label">Toca para elegir imagen</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" onclick="closeModal('modal-pl')">Cancelar</button>
+      <button class="btn btn-grad" onclick="savePlaylist()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: RENAME TRACK ══ -->
+<div class="overlay" id="modal-rename">
+  <div class="modal">
+    <div class="modal-title">Renombrar canción</div>
+    <div class="form-row">
+      <label class="form-label">Nombre</label>
+      <input class="form-input" type="text" id="rename-name-input" placeholder="Nombre de la canción…">
+    </div>
+    <div class="form-row">
+      <label class="form-label">Artista</label>
+      <input class="form-input" type="text" id="rename-artist-input" placeholder="Artista…">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-glass" onclick="closeModal('modal-rename')">Cancelar</button>
+      <button class="btn btn-grad" onclick="confirmRename()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: MOVE TRACK ══ -->
+<div class="overlay" id="modal-move">
+  <div class="modal">
+    <div class="modal-title">Mover a playlist</div>
+    <div class="move-list" id="move-list"></div>
+    <div class="modal-footer" style="margin-top:16px">
+      <button class="btn btn-glass" onclick="closeModal('modal-move')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONTEXT MENU ══ -->
+<div class="ctx-menu" id="ctx-menu">
+  <div class="ctx-item" onclick="ctxPlay()"><span class="ctx-item-icon">▶</span> Reproducir</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxRename()"><span class="ctx-item-icon">✏️</span> Renombrar</div>
+  <div class="ctx-item" onclick="ctxCopy()"><span class="ctx-item-icon">📋</span> Copiar a playlist</div>
+  <div class="ctx-item" onclick="ctxMove()"><span class="ctx-item-icon">📂</span> Mover a playlist</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" onclick="ctxDelete()"><span class="ctx-item-icon">🗑️</span> Eliminar canción</div>
+</div>
+
+<audio id="aud" preload="metadata"></audio>
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let DB = JSON.parse(localStorage.getItem('nocturna_v2') || '[]');
+let currentPL = null;
+let queue = [];
+let qi = -1;
+let shuffleOn = false;
+let repeatMode = 0; // 0=off 1=all 2=one
+let editId = null;
+let coverData = null;
+
+// context menu state
+let ctxPlId = null, ctxTrackId = null;
+
+// rename state
+let renameTrackId = null, renamePlId = null;
+
+// clipboard state
+let clipboard = null; // {trackData, srcPlId}
+
+const aud = document.getElementById('aud');
+
+// ══════════════════════════════════════════════════
+// PERSIST
+// ══════════════════════════════════════════════════
+function persist() {
+  const snap = DB.map(pl => ({
+    id: pl.id, name: pl.name, cover: pl.cover,
+    tracks: pl.tracks.map(t => ({
+      id: t.id, name: t.name, artist: t.artist, duration: t.duration
+      // url: File API — cannot persist
+    }))
+  }));
+  localStorage.setItem('nocturna_v2', JSON.stringify(snap));
+}
+
+// ══════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(s) {
+  if(!s || isNaN(s)) return '0:00';
+  const m = Math.floor(s/60), sec = Math.floor(s%60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+let toastT;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function showView(id, closeSb=true) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  if(closeSb && window.innerWidth <= 680) closeSidebar();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sb-overlay').classList.toggle('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════
+// PLAYLISTS CRUD
+// ══════════════════════════════════════════════════
+function openNewPlaylistModal() {
+  editId = null; coverData = null;
+  document.getElementById('pl-input-name').value = '';
+  resetCoverDrop();
+  document.getElementById('modal-pl-title').textContent = 'Nueva playlist';
+  openModal('modal-pl');
+}
+function openEditPlaylistModal(id) {
+  const pl = DB.find(p => p.id === id);
+  if(!pl) return;
+  editId = id;
+  coverData = pl.cover || null;
+  document.getElementById('pl-input-name').value = pl.name;
+  document.getElementById('modal-pl-title').textContent = 'Editar playlist';
+  const drop = document.getElementById('cover-drop');
+  if(pl.cover) {
+    drop.innerHTML = `<input type="file" id="cover-input" accept="image/*" onchange="onCoverPick(this)"><img src="${pl.cover}" style="border-radius:11px">`;
+  } else resetCoverDrop();
+  openModal('modal-pl');
+}
+function resetCoverDrop() {
+  document.getElementById('cover-drop').innerHTML =
+    `<input type="file" id="cover-input" accept="image/*" onchange="onCoverPick(this)">
+     <span style="font-size:26px">🖼️</span>
+     <span class="cover-drop-label">Toca para elegir imagen</span>`;
+}
+function onCoverPick(inp) {
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    coverData = e.target.result;
+    document.getElementById('cover-drop').innerHTML =
+      `<input type="file" id="cover-input" accept="image/*" onchange="onCoverPick(this)"><img src="${coverData}" style="border-radius:11px">`;
+  };
+  r.readAsDataURL(f);
+}
+function savePlaylist() {
+  const name = document.getElementById('pl-input-name').value.trim();
+  if(!name) { toast('Escribe un nombre'); return; }
+  if(editId) {
+    const pl = DB.find(p => p.id === editId);
+    pl.name = name;
+    if(coverData) pl.cover = coverData;
+  } else {
+    DB.push({ id: uid(), name, cover: coverData||null, tracks: [] });
+  }
+  persist(); renderAll();
+  closeModal('modal-pl');
+  toast(editId ? 'Playlist actualizada ✔' : 'Playlist creada 🎉');
+}
+function deletePlaylist(id) {
+  if(!confirm('¿Eliminar esta playlist?')) return;
+  DB = DB.filter(p => p.id !== id);
+  persist(); renderAll();
+  if(currentPL && currentPL.id === id) { currentPL = null; showView('home'); }
+  toast('Playlist eliminada');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+// ══════════════════════════════════════════════════
+// TRACKS
+// ══════════════════════════════════════════════════
+function addFiles(input, plId) {
+  const pl = DB.find(p => p.id === plId);
+  if(!pl) return;
+  let added = 0;
+  Array.from(input.files).forEach(f => {
+    if(pl.tracks.find(t => t._fname === f.name)) return;
+    const url = URL.createObjectURL(f);
+    const raw = f.name.replace(/\.[^.]+$/,'');
+    let name = raw, artist = '';
+    if(raw.includes(' - ')) { const p = raw.split(' - '); artist = p[0].trim(); name = p.slice(1).join(' - ').trim(); }
+    const t = { id: uid(), name, artist, url, _fname: f.name, duration: '' };
+    pl.tracks.push(t);
+    const tmp = new Audio(url);
+    tmp.onloadedmetadata = () => {
+      t.duration = fmt(tmp.duration);
+      persist();
+      if(currentPL && currentPL.id === plId) renderDetail(pl);
+    };
+    added++;
+  });
+  if(added) { persist(); renderAll(); toast(`${added} canción${added!==1?'es':''} agregada${added!==1?'s':''} ✔`); }
+  else toast('Ya estaban todas en la playlist');
+  input.value = '';
+}
+
+function removeTrack(plId, trackId) {
+  const pl = DB.find(p => p.id === plId);
+  if(!pl) return;
+  pl.tracks = pl.tracks.filter(t => t.id !== trackId);
+  persist(); renderAll();
+  toast('Canción eliminada');
+}
+
+// Rename
+function openRename(plId, trackId) {
+  const pl = DB.find(p => p.id === plId);
+  const t = pl?.tracks.find(t => t.id === trackId);
+  if(!t) return;
+  renamePlId = plId; renameTrackId = trackId;
+  document.getElementById('rename-name-input').value = t.name;
+  document.getElementById('rename-artist-input').value = t.artist || '';
+  openModal('modal-rename');
+}
+function confirmRename() {
+  const pl = DB.find(p => p.id === renamePlId);
+  const t = pl?.tracks.find(t => t.id === renameTrackId);
+  if(!t) return;
+  t.name = document.getElementById('rename-name-input').value.trim() || t.name;
+  t.artist = document.getElementById('rename-artist-input').value.trim();
+  persist(); renderAll();
+  closeModal('modal-rename');
+  toast('Canción renombrada ✔');
+  // update player if playing
+  if(queue[qi] && queue[qi].trackId === renameTrackId) updateNowPlaying(t);
+}
+
+// Copy
+function copyTrack(srcPlId, trackId) {
+  const pl = DB.find(p => p.id === srcPlId);
+  const t = pl?.tracks.find(t => t.id === trackId);
+  if(!t) return;
+  clipboard = { trackData: { ...t }, srcPlId };
+  toast('Canción copiada al portapapeles 📋');
+}
+function pasteToPlaylist(destPlId) {
+  if(!clipboard) { toast('No hay nada copiado'); return; }
+  const dest = DB.find(p => p.id === destPlId);
+  if(!dest) return;
+  const newT = { ...clipboard.trackData, id: uid() };
+  dest.tracks.push(newT);
+  persist(); renderAll();
+  toast(`Pegada en "${dest.name}" ✔`);
+}
+
+// Move
+function openMoveModal(srcPlId, trackId, isCopy=false) {
+  ctxPlId = srcPlId; ctxTrackId = trackId;
+  const others = DB.filter(p => p.id !== srcPlId);
+  if(!others.length) { toast('No hay otras playlists'); return; }
+  const list = document.getElementById('move-list');
+  list.innerHTML = others.map(p => {
+    const th = p.cover ? `<img src="${p.cover}">` : '🎵';
+    return `<div class="move-item" onclick="${isCopy ? `doCopyTo` : `doMoveTo`}('${p.id}')">
+      <div class="move-thumb">${p.cover ? `<img src="${p.cover}">` : '🎵'}</div>
+      <div class="move-name">${p.name}</div>
+    </div>`;
+  }).join('');
+  openModal('modal-move');
+}
+function doMoveTo(destId) {
+  const src = DB.find(p => p.id === ctxPlId);
+  const dest = DB.find(p => p.id === destId);
+  const t = src?.tracks.find(t => t.id === ctxTrackId);
+  if(!src || !dest || !t) return;
+  src.tracks = src.tracks.filter(x => x.id !== ctxTrackId);
+  dest.tracks.push({ ...t });
+  persist(); renderAll();
+  closeModal('modal-move');
+  toast(`Movida a "${dest.name}" ✔`);
+}
+function doCopyTo(destId) {
+  const src = DB.find(p => p.id === ctxPlId);
+  const dest = DB.find(p => p.id === destId);
+  const t = src?.tracks.find(t => t.id === ctxTrackId);
+  if(!src || !dest || !t) return;
+  dest.tracks.push({ ...t, id: uid() });
+  persist(); renderAll();
+  closeModal('modal-move');
+  toast(`Copiada a "${dest.name}" ✔`);
+}
+
+// ══════════════════════════════════════════════════
+// CONTEXT MENU
+// ══════════════════════════════════════════════════
+function openCtx(e, plId, trackId) {
+  e.preventDefault(); e.stopPropagation();
+  ctxPlId = plId; ctxTrackId = trackId;
+  const menu = document.getElementById('ctx-menu');
+  menu.classList.add('show');
+  let x = e.clientX || (e.touches?.[0]?.clientX ?? 0);
+  let y = e.clientY || (e.touches?.[0]?.clientY ?? 0);
+  // keep in viewport
+  const mw = 210, mh = 220;
+  if(x + mw > window.innerWidth) x = window.innerWidth - mw - 8;
+  if(y + mh > window.innerHeight) y = window.innerHeight - mh - 8;
+  menu.style.left = x + 'px';
+  menu.style.top  = y + 'px';
+}
+function closeCtx() { document.getElementById('ctx-menu').classList.remove('show'); }
+document.addEventListener('click', closeCtx);
+document.addEventListener('touchstart', e => { if(!e.target.closest('.ctx-menu')) closeCtx(); });
+
+function ctxPlay()   { const pl=DB.find(p=>p.id===ctxPlId); const i=pl?.tracks.findIndex(t=>t.id===ctxTrackId); if(i>=0) playFromPL(ctxPlId,i); }
+function ctxRename() { closeCtx(); openRename(ctxPlId, ctxTrackId); }
+function ctxCopy()   { closeCtx(); openMoveModal(ctxPlId, ctxTrackId, true); }
+function ctxMove()   { closeCtx(); openMoveModal(ctxPlId, ctxTrackId, false); }
+function ctxDelete() { closeCtx(); removeTrack(ctxPlId, ctxTrackId); }
+
+// ══════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════
+function renderAll() {
+  renderHome();
+  renderSidebar();
+  if(currentPL) {
+    const up = DB.find(p => p.id === currentPL.id);
+    if(up) { currentPL = up; renderDetail(up); }
+  }
+}
+
+function renderHome() {
+  const grid = document.getElementById('home-grid');
+  const sub = document.getElementById('home-sub-text');
+  if(!DB.length) {
+    sub.textContent = 'Crea tu primera playlist y comienza';
+    grid.innerHTML = `<div class="empty">
+      <div class="empty-icon">🎶</div>
+      <h3>Sin playlists todavía</h3>
+      <p>Toca "+ Nueva" para crear tu primera colección</p>
+      <button class="btn btn-grad" style="margin-top:20px" onclick="openNewPlaylistModal()">Crear playlist</button>
+    </div>`;
+    return;
+  }
+  sub.textContent = `${DB.length} playlist${DB.length!==1?'s':''} · ${DB.reduce((a,p)=>a+p.tracks.length,0)} canciones`;
+  grid.innerHTML = `<div class="pl-grid">${DB.map(pl => plCardHTML(pl)).join('')}</div>`;
+}
+
+function plCardHTML(pl) {
+  const cover = pl.cover ? `<img src="${pl.cover}">` : `<span style="font-size:42px">🎵</span>`;
+  const n = pl.tracks.length;
+  return `<div class="pl-card" onclick="openDetail('${pl.id}')">
+    <div class="pl-card-actions">
+      <button class="pl-act-btn edit" onclick="event.stopPropagation();openEditPlaylistModal('${pl.id}')" title="Editar">✏️</button>
+      <button class="pl-act-btn del"  onclick="event.stopPropagation();deletePlaylist('${pl.id}')" title="Eliminar">🗑️</button>
+    </div>
+    <div class="pl-card-cover">${cover}
+      <div class="pl-card-play-overlay"><div class="big-play-btn">▶</div></div>
+    </div>
+    <div class="pl-card-name">${pl.name}</div>
+    <div class="pl-card-info">${n} canción${n!==1?'es':''}</div>
+  </div>`;
+}
+
+function renderSidebar() {
+  document.getElementById('sb-list').innerHTML = DB.map(pl => {
+    const th = pl.cover ? `<div class="sb-pl-thumb"><img src="${pl.cover}"></div>` : `<div class="sb-pl-thumb">🎵</div>`;
+    const act = currentPL && currentPL.id === pl.id ? 'active' : '';
+    return `<div class="sb-pl-item ${act}" onclick="openDetail('${pl.id}')">
+      ${th}
+      <div class="sb-pl-info">
+        <div class="sb-pl-name">${pl.name}</div>
+        <div class="sb-pl-count">${pl.tracks.length} canciones</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PLAYLIST DETAIL ──
+function openDetail(id) {
+  const pl = DB.find(p => p.id === id);
+  if(!pl) return;
+  currentPL = pl;
+  renderDetail(pl);
+  showView('detail');
+  renderSidebar();
+}
+
+function renderDetail(pl) {
+  const cover = pl.cover ? `<img src="${pl.cover}">` : `<span style="font-size:60px">🎵</span>`;
+  document.getElementById('detail-hero').innerHTML = `
+    <div class="pl-detail-cover">${cover}</div>
+    <div class="pl-detail-meta">
+      <div class="pl-detail-type">Playlist</div>
+      <div class="pl-detail-name">${pl.name}</div>
+      <div class="pl-detail-count">${pl.tracks.length} canciones</div>
+      <div class="pl-detail-actions">
+        <button class="btn btn-grad btn-sm" onclick="playFromPL('${pl.id}',0)">▶ Reproducir</button>
+        <button class="btn btn-glass btn-sm" onclick="openEditPlaylistModal('${pl.id}')">✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePlaylist('${pl.id}')">🗑️</button>
+      </div>
+    </div>`;
+
+  const body = document.getElementById('detail-body');
+  const fileId = 'addfiles-'+pl.id;
+  const header = `<div class="track-list-header">
+    <div>#</div><div></div><div>TÍTULO</div><div>DUR.</div><div></div>
+  </div>`;
+  const rows = pl.tracks.map((t,i) => trackRowHTML(pl, t, i)).join('');
+  body.innerHTML = `
+    <label class="add-zone" onclick="document.getElementById('${fileId}').click()">
+      <input type="file" id="${fileId}" accept="audio/*" multiple onchange="addFiles(this,'${pl.id}')">
+      <div class="add-zone-icon">＋</div>
+      <div>
+        <div class="add-zone-text">Agregar canciones</div>
+        <div class="add-zone-sub">MP3, OGG, WAV, FLAC, M4A…</div>
+      </div>
+    </label>
+    ${pl.tracks.length ? header + `<div class="track-list" id="tl-${pl.id}">${rows}</div>` : `<div class="empty"><div class="empty-icon">🎵</div><h3>Playlist vacía</h3><p>Agrega canciones con el botón de arriba</p></div>`}`;
+}
+
+function trackRowHTML(pl, t, i) {
+  const isPlay = queue[qi] && queue[qi].trackId === t.id && queue[qi].plId === pl.id;
+  const numCell = isPlay ? `<div class="dots"><span></span><span></span><span></span></div>` : `${i+1}`;
+  const art = t.art ? `<img src="${t.art}">` : `<span>🎵</span>`;
+  return `<div class="track-row${isPlay?' playing':''}"
+    ondblclick="playFromPL('${pl.id}',${i})"
+    oncontextmenu="openCtx(event,'${pl.id}','${t.id}')"
+    ontouchstart="handleTrackTouch(event,'${pl.id}','${t.id}')">
+    <div class="track-num">${numCell}</div>
+    <div class="track-art">${art}</div>
+    <div class="track-info">
+      <div class="track-name">${t.name}</div>
+      <div class="track-artist">${t.artist||'Artista desconocido'}</div>
+    </div>
+    <div class="track-dur">${t.duration||'—'}</div>
+    <button class="track-menu-btn" onclick="openCtx(event,'${pl.id}','${t.id}')" title="Opciones">⋯</button>
+  </div>`;
+}
+
+// Long-press on mobile for context menu
+let longPressTimer;
+function handleTrackTouch(e, plId, trackId) {
+  longPressTimer = setTimeout(() => { openCtx(e, plId, trackId); }, 500);
+}
+document.addEventListener('touchend', () => clearTimeout(longPressTimer));
+document.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+
+// ══════════════════════════════════════════════════
+// PLAYBACK
+// ══════════════════════════════════════════════════
+function buildQueue(pl, startIdx) {
+  let q = pl.tracks.map((t,i) => ({ plId: pl.id, trackId: t.id, idx: i }));
+  if(shuffleOn) {
+    for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
+    qi = q.findIndex(x => x.idx === startIdx);
+    if(qi < 0) qi = 0;
+  } else {
+    qi = startIdx;
+  }
+  queue = q;
+}
+
+function playFromPL(plId, startIdx) {
+  const pl = DB.find(p => p.id === plId);
+  if(!pl || !pl.tracks.length) { toast('La playlist está vacía'); return; }
+  currentPL = pl;
+  buildQueue(pl, startIdx);
+  loadPlay();
+}
+
+function loadPlay() {
+  if(qi < 0 || qi >= queue.length) return;
+  const qe = queue[qi];
+  const pl = DB.find(p => p.id === qe.plId);
+  const t = pl?.tracks[qe.idx];
+  if(!t?.url) { toast('Recarga las canciones (las URLs expiran al cerrar)'); return; }
+  aud.src = t.url;
+  aud.play().catch(() => toast('Error al reproducir'));
+  updateNowPlaying(t);
+  renderAll();
+}
+
+function updateNowPlaying(t) {
+  document.getElementById('now-name').textContent = t.name;
+  document.getElementById('now-artist').textContent = t.artist || 'Artista desconocido';
+  const art = document.getElementById('now-art');
+  art.innerHTML = t.art ? `<img src="${t.art}">` : '🎵';
+}
+
+function togglePlay() {
+  if(!aud.src) { toast('Elige una playlist'); return; }
+  aud.paused ? aud.play() : aud.pause();
+}
+function nextTrack() {
+  if(!queue.length) return;
+  if(repeatMode===2){aud.currentTime=0;aud.play();return;}
+  qi = (qi+1) % queue.length; loadPlay();
+}
+function prevTrack() {
+  if(aud.currentTime > 3){aud.currentTime=0;return;}
+  if(!queue.length) return;
+  qi = (qi-1+queue.length) % queue.length; loadPlay();
+}
+function toggleShuffle() {
+  shuffleOn = !shuffleOn;
+  document.getElementById('btn-shuffle').classList.toggle('active', shuffleOn);
+  toast(shuffleOn ? 'Aleatorio activado 🔀' : 'Aleatorio desactivado');
+}
+function cycleRepeat() {
+  repeatMode = (repeatMode+1)%3;
+  const btn = document.getElementById('btn-repeat');
+  btn.classList.toggle('active', repeatMode>0);
+  btn.textContent = repeatMode===2 ? '🔂' : '↻';
+  toast(['Sin repetición','Repetir todo 🔁','Repetir canción 🔂'][repeatMode]);
+}
+function seekTo(v) { if(aud.duration) aud.currentTime = (v/100)*aud.duration; }
+function setVol(v) { aud.volume = v; }
+
+// Audio events
+aud.addEventListener('play',  () => { document.getElementById('btn-play').textContent = '⏸'; });
+aud.addEventListener('pause', () => { document.getElementById('btn-play').textContent = '▶'; });
+aud.addEventListener('ended', () => {
+  if(repeatMode===2){aud.currentTime=0;aud.play();}
+  else if(repeatMode===1||qi<queue.length-1) nextTrack();
+});
+aud.addEventListener('timeupdate', () => {
+  if(!aud.duration) return;
+  const pct = (aud.currentTime/aud.duration)*100;
+  document.getElementById('seek').value = pct;
+  document.getElementById('t-cur').textContent = fmt(aud.currentTime);
+  document.getElementById('t-dur').textContent = fmt(aud.duration);
+});
+
+// ══════════════════════════════════════════════════
+// SEARCH
+// ══════════════════════════════════════════════════
+function handleSearch() {
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  showView('search', false);
+  const el = document.getElementById('search-results');
+  if(!q) { el.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><p>Escribe para buscar canciones</p></div>'; return; }
+  let res = [];
+  DB.forEach(pl => pl.tracks.forEach((t,i) => {
+    if(t.name.toLowerCase().includes(q) || (t.artist||'').toLowerCase().includes(q))
+      res.push({pl,t,i});
+  }));
+  if(!res.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">😕</div><h3>Sin resultados</h3><p>No encontramos "${q}"</p></div>`; return; }
+  el.innerHTML = `<div class="track-list">${res.map(r => trackRowHTML(r.pl, r.t, r.i)).join('')}</div>`;
+}
+
+// ══════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.code==='Space'){e.preventDefault();togglePlay();}
+  if(e.code==='ArrowRight'&&e.shiftKey) nextTrack();
+  if(e.code==='ArrowLeft'&&e.shiftKey)  prevTrack();
+});
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+renderAll();
+</script>
+</body>
+</html>
